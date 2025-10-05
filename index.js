@@ -19,9 +19,14 @@ async function setup() {
 }
 
 async function nextArticle() { 
-    const article = window.allArticles[Math.floor(Math.random() * window.allArticles.length)];
-    window.article = article;
-    const categories = await getCategories(article);
+    let article = '';
+    let categories = [];
+
+    do {
+        article = window.allArticles[Math.floor(Math.random() * window.allArticles.length)];
+        window.article = article;
+        categories = await getCategories(article);
+    } while (categories.length < 5);
     
     while(window.ui.categoriesDisplay.firstChild != null) {
         window.ui.categoriesDisplay.removeChild(window.ui.categoriesDisplay.lastChild);
@@ -47,7 +52,12 @@ async function guess() {
     } else {
         const guess = window.ui.inputBox.value;
         window.ui.inputBox.value = '';
-        const text = document.createTextNode(`The answer was: ${window.article}. You guessed: ${guess}.`);
+
+        const text = document.createTextNode(
+            guess.toLowerCase() === window.article.toLowerCase()
+                ? `Congratulations! ${window.article} is correct!`
+                : `The answer was: ${window.article}. You guessed: ${guess}.`
+        );
         window.ui.resultDisplay.appendChild(text);
     }
 }
